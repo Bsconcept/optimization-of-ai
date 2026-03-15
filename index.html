@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Refactored Pricing Card Component</title>
+    <style>
+        /* CSS Reset for consistent styling */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        /* Reusable Card Component */
+        .pricing-card {
+            width: 100%;
+            max-width: 350px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.15);
+            padding: 30px;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* Card hover effect */
+        .pricing-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 30px 60px rgba(0, 0, 0, 0.2);
+        }
+
+        /* Decorative top bar */
+        .pricing-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, #667eea, #764ba2);
+        }
+
+        /* Title styling */
+        .pricing-card .title {
+            font-size: 28px;
+            font-weight: 700;
+            color: #1a1a1a;
+            margin-bottom: 15px;
+            letter-spacing: -0.5px;
+        }
+
+        /* Price styling */
+        .pricing-card .price {
+            font-size: 36px;
+            font-weight: 800;
+            color: #2d3748;
+            margin-bottom: 25px;
+            display: flex;
+            align-items: baseline;
+            gap: 5px;
+        }
+
+        .pricing-card .price span {
+            font-size: 16px;
+            font-weight: 400;
+            color: #718096;
+            margin-left: 5px;
+        }
+
+        /* Features list */
+        .pricing-card .features {
+            list-style: none;
+            margin-bottom: 30px;
+        }
+
+        .pricing-card .features li {
+            padding: 12px 0;
+            border-bottom: 1px solid #edf2f7;
+            color: #4a5568;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            transition: padding-left 0.2s ease;
+        }
+
+        /* Add checkmark icon to features */
+        .pricing-card .features li::before {
+            content: '✓';
+            color: #48bb78;
+            font-weight: bold;
+            font-size: 18px;
+            opacity: 0;
+            transform: scale(0);
+            transition: all 0.2s ease;
+        }
+
+        .pricing-card .features li:hover {
+            padding-left: 10px;
+            background: #f7fafc;
+            border-radius: 8px;
+        }
+
+        .pricing-card .features li:hover::before {
+            opacity: 1;
+            transform: scale(1);
+        }
+
+        .pricing-card .features li:last-child {
+            border-bottom: none;
+        }
+
+        /* Button styling */
+        .pricing-card .btn {
+            width: 100%;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            padding: 15px 30px;
+            border: none;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* Button hover effect */
+        .pricing-card .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(102, 126, 234, 0.4);
+        }
+
+        .pricing-card .btn:hover::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 300px;
+            height: 300px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 50%;
+            transform: translate(-50%, -50%) scale(0);
+            animation: ripple 0.6s ease-out;
+        }
+
+        @keyframes ripple {
+            to {
+                transform: translate(-50%, -50%) scale(4);
+                opacity: 0;
+            }
+        }
+
+        /* Button active state */
+        .pricing-card .btn:active {
+            transform: translateY(0);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        /* Button focus state for accessibility */
+        .pricing-card .btn:focus-visible {
+            outline: 3px solid #667eea;
+            outline-offset: 3px;
+        }
+
+        /* Disabled button state */
+        .pricing-card .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        /* Badge for popular/recommended */
+        .pricing-card .badge {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: #48bb78;
+            color: white;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        /* Responsive design */
+        @media (max-width: 480px) {
+            .pricing-card {
+                padding: 20px;
+            }
+
+            .pricing-card .title {
+                font-size: 24px;
+            }
+
+            .pricing-card .price {
+                font-size: 30px;
+            }
+        }
+
+        /* Multiple cards layout */
+        .cards-container {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 30px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        /* Different card variants */
+        .pricing-card.popular {
+            transform: scale(1.05);
+            border: 2px solid #667eea;
+        }
+
+        .pricing-card.popular:hover {
+            transform: scale(1.05) translateY(-8px);
+        }
+
+        /* Dark mode support */
+        @media (prefers-color-scheme: dark) {
+            .pricing-card {
+                background: #1a1a1a;
+            }
+
+            .pricing-card .title {
+                color: #f7fafc;
+            }
+
+            .pricing-card .price {
+                color: #e2e8f0;
+            }
+
+            .pricing-card .features li {
+                color: #cbd5e0;
+                border-bottom-color: #2d3748;
+            }
+
+            .pricing-card .features li:hover {
+                background: #2d3748;
+            }
+        }
+
+        /* Reduced motion preference */
+        @media (prefers-reduced-motion: reduce) {
+            .pricing-card,
+            .pricing-card .btn,
+            .pricing-card .features li {
+                transition: none;
+            }
+
+            .pricing-card:hover {
+                transform: none;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Container for multiple cards -->
+    <div class="cards-container">
+        <!-- Basic Plan Card -->
+        <div class="pricing-card" data-testid="basic-plan">
+            <h2 class="title">Basic Plan</h2>
+            <div class="price">
+                $9.99
+                <span>/month</span>
+            </div>
+            <ul class="features" aria-label="Features included in Basic Plan">
+                <li>1 GB Storage</li>
+                <li>Basic Support</li>
+                <li>All Core Features</li>
+                <li>Email Notifications</li>
+            </ul>
+            <button class="btn" aria-label="Start Basic Plan trial">
+                Start Trial
+            </button>
+        </div>
+
+        <!-- Pro Plan Card (Popular) -->
+        <div class="pricing-card popular" data-testid="pro-plan">
+            <div class="badge" aria-label="Most Popular">Most Popular</div>
+            <h2 class="title">Pro Plan</h2>
+            <div class="price">
+                $19.99
+                <span>/month</span>
+            </div>
+            <ul class="features" aria-label="Features included in Pro Plan">
+                <li>10 GB Storage</li>
+                <li>Priority Support</li>
+                <li>All Core Features</li>
+                <li>Email & Phone Support</li>
+                <li>Advanced Analytics</li>
+            </ul>
+            <button class="btn" aria-label="Start Pro Plan trial">
+                Start Trial
+            </button>
+        </div>
+
+        <!-- Enterprise Plan Card -->
+        <div class="pricing-card" data-testid="enterprise-plan">
+            <h2 class="title">Enterprise</h2>
+            <div class="price">
+                $49.99
+                <span>/month</span>
+            </div>
+            <ul class="features" aria-label="Features included in Enterprise Plan">
+                <li>Unlimited Storage</li>
+                <li>24/7 Priority Support</li>
+                <li>All Core Features</li>
+                <li>Dedicated Account Manager</li>
+                <li>Custom Integrations</li>
+                <li>SLA Agreement</li>
+            </ul>
+            <button class="btn" aria-label="Contact sales for Enterprise plan">
+                Contact Sales
+            </button>
+        </div>
+    </div>
+
+    <!-- JavaScript for interactive features -->
+    <script>
+        // Make pricing cards reusable as a component
+        class PricingCard {
+            constructor(element) {
+                this.element = element;
+                this.button = element.querySelector('.btn');
+                this.init();
+            }
+
+            init() {
+                // Add click handler
+                this.button.addEventListener('click', this.handleClick.bind(this));
+                
+                // Add keyboard support
+                this.button.addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault();
+                        this.handleClick(e);
+                    }
+                });
+
+                // Add touch support
+                this.button.addEventListener('touchstart', (e) => {
+                    e.preventDefault();
+                    this.handleClick(e);
+                });
+            }
+
+            handleClick(event) {
+                event.preventDefault();
+                
+                // Get plan details
+                const planName = this.element.querySelector('.title').textContent;
+                const planPrice = this.element.querySelector('.price').textContent.trim();
+                
+                // Show loading state
+                const originalText = this.button.textContent;
+                this.button.textContent = 'Processing...';
+                this.button.disabled = true;
+
+                // Simulate API call
+                setTimeout(() => {
+                    this.button.textContent = originalText;
+                    this.button.disabled = false;
+                    
+                    // Show success message
+                    this.showNotification(`✨ ${planName} selected - ${planPrice}`, 'success');
+                }, 1500);
+            }
+
+            showNotification(message, type = 'success') {
+                const notification = document.createElement('div');
+                notification.setAttribute('role', 'alert');
+                notification.setAttribute('aria-live', 'assertive');
+                notification.style.cssText = `
+                    position: fixed;
+                    top: 20px;
+                    right: 20px;
+                    background: ${type === 'success' ? '#48bb78' : '#f56565'};
+                    color: white;
+                    padding: 16px 24px;
+                    border-radius: 12px;
+                    box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+                    z-index: 1000;
+                    font-weight: 500;
+                    animation: slideInRight 0.3s ease;
+                `;
+
+                // Add animation keyframes
+                const style = document.createElement('style');
+                style.textContent = `
+                    @keyframes slideInRight {
+                        from {
+                            transform: translateX(100%);
+                            opacity: 0;
+                        }
+                        to {
+                            transform: translateX(0);
+                            opacity: 1;
+                        }
+                    }
+                `;
+                document.head.appendChild(style);
+
+                notification.textContent = message;
+                document.body.appendChild(notification);
+
+                // Remove notification after 3 seconds
+                setTimeout(() => {
+                    notification.remove();
+                    style.remove();
+                }, 3000);
+            }
+        }
+
+        // Initialize all pricing cards when DOM is loaded
+        document.addEventListener('DOMContentLoaded', () => {
+            const pricingCards = document.querySelectorAll('.pricing-card');
+            pricingCards.forEach(card => new PricingCard(card));
+        });
+
+        // Export for use in other modules (if using modules)
+        if (typeof module !== 'undefined' && module.exports) {
+            module.exports = PricingCard;
+        }
+    </script>
+</body>
+</html>
